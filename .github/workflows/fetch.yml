@@ -1,0 +1,33 @@
+name: fetch-kaspersky-offline
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Download from Kaspersky KLBox
+        run: |
+          set -e
+          curl -L --retry 5 --retry-delay 10 --speed-time 180 --speed-limit 1024 \
+            -o Kaspersky4Win21.27.6.532_zh-Hans-CN_full.exe \
+            "https://box.kaspersky.com/seafhttp/f/b72e35ccfe6e4d77aaad/"
+          ls -lh Kaspersky4Win21.27.6.532_zh-Hans-CN_full.exe
+          sha256sum Kaspersky4Win21.27.6.532_zh-Hans-CN_full.exe
+
+      - name: Publish to Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: kaspersky-21.27.6.532
+          name: Kaspersky 21.27.6.532 offline installer
+          body: |
+            Kaspersky4Win21.27.6.532_zh-Hans-CN_full.exe (591.6 MB)
+            Source: https://box.kaspersky.com/seafhttp/f/b72e35ccfe6e4d77aaad/
+          files: Kaspersky4Win21.27.6.532_zh-Hans-CN_full.exe
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
